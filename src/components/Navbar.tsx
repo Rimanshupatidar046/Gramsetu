@@ -30,6 +30,8 @@ export default function Navbar() {
     { name: t('providers', 'nav'), href: '/#providers', isRoute: false },
     { name: 'Jobs / नौकरियाँ', href: '/find-jobs', isRoute: true },
     { name: 'Voice Assistant / आवाज सहायक', href: '/voice-assistant', isRoute: true },
+    { name: 'Mandi Bhav / मंडी भाव', href: '/mandi-bhav', isRoute: true },
+    { name: 'Admin Panel / एडमिन पैनल', href: '/admin', isRoute: true },
   ];
 
   return (

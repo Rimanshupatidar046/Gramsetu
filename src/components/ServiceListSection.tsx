@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Star, MapPin, Navigation, Sparkles } from 'lucide-react';
+import { Star, MapPin, Navigation, Sparkles, MessageSquare } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
-import { useStore } from '../store/useStore';
+import { useStore, ProviderItem } from '../store/useStore';
 import { useNavigate } from 'react-router-dom';
+import ReviewsModal from './ReviewsModal';
 
 interface Provider {
   id: string;
@@ -29,6 +31,8 @@ interface ServiceSectionProps {
 
 export default function ServiceListSection({ title, icon: Icon, providers, color, serviceId, totalCount }: ServiceSectionProps) {
   const navigate = useNavigate();
+  const { reviews } = useStore();
+  const [selectedItem, setSelectedItem] = useState<Provider | null>(null);
 
   const handleBookNow = (serviceType: string) => {
     navigate(`/book/${serviceType.toLowerCase()}`);
@@ -68,83 +72,104 @@ export default function ServiceListSection({ title, icon: Icon, providers, color
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {providers.map((item, idx) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.1 }}
-              whileHover={{ y: -8 }}
-              className="bento-card group flex flex-col h-full bg-white"
-            >
-              <div className="relative aspect-video overflow-hidden">
-                <img 
-                  src={item.image} 
-                  alt={item.name} 
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
-                />
-                <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full flex items-center gap-1 shadow-lg">
-                  <Star className="text-orange-400 fill-orange-400" size={14} />
-                  <span className="text-xs font-bold text-dark-green">{item.rating}</span>
+          {providers.map((item, idx) => {
+            const itemReviews = reviews.filter(r => r.productId === item.id);
+            const reviewsCount = itemReviews.length;
+            
+            return (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.1 }}
+                whileHover={{ y: -8 }}
+                className="bento-card group flex flex-col h-full bg-white"
+              >
+                <div className="relative aspect-video overflow-hidden">
+                  <img 
+                    src={item.image} 
+                    alt={item.name} 
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
+                  />
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedItem(item);
+                    }}
+                    className="absolute top-4 right-4 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1 shadow-lg border border-black/5 hover:scale-105 active:scale-95 transition-all cursor-pointer z-10"
+                    title="View Reviews"
+                  >
+                    <Star className="text-orange-400 fill-orange-400" size={13} />
+                    <span className="text-xs font-black text-dark-green">{item.rating} ({reviewsCount})</span>
+                  </button>
+                  <div className="absolute bottom-4 left-4 bg-dark-green text-white px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
+                     <MapPin size={12} /> {item.distance}
+                  </div>
                 </div>
-                <div className="absolute bottom-4 left-4 bg-dark-green text-white px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
-                   <MapPin size={12} /> {item.distance}
-                </div>
-              </div>
 
-              <div className="p-6 flex-1 flex flex-col">
-                <div className="mb-4">
-                  <h3 className="text-xl font-extrabold text-dark-green mb-1">{item.name}</h3>
-                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Provided by <span className="text-primary-green">{item.provider}</span></p>
-                  
-                  {title === "Tractor" && (item.hp || item.efficiency) && (
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {item.hp && (
-                        <div className="px-2 py-1 bg-beige rounded-lg flex flex-col">
-                          <span className="text-[8px] font-bold text-gray-400 uppercase tracking-tighter">Power</span>
-                          <span className="text-xs font-bold text-dark-green">{item.hp}</span>
-                        </div>
-                      )}
-                      {item.efficiency && (
-                        <div className="px-2 py-1 bg-beige rounded-lg flex flex-col">
-                          <span className="text-[8px] font-bold text-gray-400 uppercase tracking-tighter">Fuel Efficiency</span>
-                          <span className="text-xs font-bold text-dark-green">{item.efficiency}</span>
-                        </div>
-                      )}
-                      <button className="ml-auto text-[10px] font-black text-primary-green uppercase border-b border-primary-green/20 hover:border-primary-green transition-all pb-0.5">
-                        View Specifications
+                <div className="p-6 flex-1 flex flex-col">
+                  <div className="mb-4">
+                    <h3 className="text-xl font-extrabold text-dark-green mb-1">{item.name}</h3>
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Provided by <span className="text-primary-green">{item.provider}</span></p>
+                    
+                    {title === "Tractor" && (item.hp || item.efficiency) && (
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {item.hp && (
+                          <div className="px-2 py-1 bg-beige rounded-lg flex flex-col">
+                            <span className="text-[8px] font-bold text-gray-400 uppercase tracking-tighter">Power</span>
+                            <span className="text-xs font-bold text-dark-green">{item.hp}</span>
+                          </div>
+                        )}
+                        {item.efficiency && (
+                          <div className="px-2 py-1 bg-beige rounded-lg flex flex-col">
+                            <span className="text-[8px] font-bold text-gray-400 uppercase tracking-tighter">Fuel Efficiency</span>
+                            <span className="text-xs font-bold text-dark-green">{item.efficiency}</span>
+                          </div>
+                        )}
+                        <button className="ml-auto text-[10px] font-black text-primary-green uppercase border-b border-primary-green/20 hover:border-primary-green transition-all pb-0.5">
+                          View Specifications
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-auto space-y-4">
+                    <div className="flex items-center justify-between p-4 bg-beige rounded-2xl border border-black/5">
+                      <div>
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Pricing</p>
+                        <p className="text-lg font-black text-dark-green">{item.price}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Availability</p>
+                        <p className="text-xs font-bold text-primary-green">Immediate</p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <button 
+                        onClick={() => handleBookNow(title)}
+                        className="flex-1 py-4 bg-dark-green text-white rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-primary-green transition-all shadow-xl shadow-dark-green/10 active:scale-[0.98] cursor-pointer"
+                      >
+                        Book Now
+                      </button>
+                      <button 
+                        onClick={() => setSelectedItem(item)}
+                        className="px-4 bg-beige text-dark-green rounded-2xl hover:bg-dark-green hover:text-white transition-all border border-black/5 flex items-center justify-center cursor-pointer"
+                        title="View Reviews & Feedback"
+                      >
+                        <MessageSquare size={16} />
                       </button>
                     </div>
-                  )}
-                </div>
-
-                <div className="mt-auto space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-beige rounded-2xl border border-black/5">
-                    <div>
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Pricing</p>
-                      <p className="text-lg font-black text-dark-green">{item.price}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Availability</p>
-                      <p className="text-xs font-bold text-primary-green">Immediate</p>
+                    
+                    <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-tighter">
+                       <Navigation size={12} /> Serving {item.village} & nearby areas
                     </div>
                   </div>
-
-                  <button 
-                    onClick={() => handleBookNow(title)}
-                    className="w-full py-4 bg-dark-green text-white rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-primary-green transition-all shadow-xl shadow-dark-green/10 active:scale-[0.98]"
-                  >
-                    Book Now
-                  </button>
-                  
-                  <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-tighter">
-                     <Navigation size={12} /> Serving {item.village} & nearby areas
-                  </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </div>
 
         {totalCount && totalCount > providers.length && (
@@ -158,6 +183,13 @@ export default function ServiceListSection({ title, icon: Icon, providers, color
           </div>
         )}
       </div>
+
+      <ReviewsModal 
+        isOpen={!!selectedItem} 
+        onClose={() => setSelectedItem(null)} 
+        item={selectedItem as any} 
+        category={serviceId || 'tractor'} 
+      />
     </section>
   );
 }

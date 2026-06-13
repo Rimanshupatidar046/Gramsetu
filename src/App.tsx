@@ -11,6 +11,8 @@ import AllServices from './components/AllServices';
 import Navbar from './components/Navbar';
 import FindJobs from './components/FindJobs';
 import VoiceAssistant from './components/VoiceAssistant';
+import AdminDashboard from './components/AdminDashboard';
+import MandiBhav from './components/MandiBhav';
 import Lenis from 'lenis';
 
 
@@ -53,6 +55,8 @@ export default function App() {
         <Route path="/provider/maintenance" element={<ProviderMaintenance />} />
         <Route path="/find-jobs" element={<div className="min-h-screen bg-beige/30 pt-28 pb-16 px-6"><div className="max-w-7xl mx-auto"><FindJobs /></div></div>} />
         <Route path="/voice-assistant" element={<div className="min-h-screen bg-beige/30 pt-28 pb-16 px-6"><div className="max-w-7xl mx-auto"><VoiceAssistant /></div></div>} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/mandi-bhav" element={<MandiBhav />} />
       </Routes>
     </BrowserRouter>
   );

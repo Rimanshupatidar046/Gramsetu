@@ -12,11 +12,13 @@ import Footer from './Footer';
 import CinematicIntro from './CinematicIntro';
 import { motion, useScroll, useSpring, AnimatePresence } from 'motion/react';
 import { Award, TrendingUp, Leaf, Star, ShieldCheck, Zap, Heart } from 'lucide-react';
-import { SERVICES, PROVIDERS } from '../data/mockData';
+import { SERVICES } from '../data/mockData';
+import { useStore } from '../store/useStore';
 
 export default function Home() {
   const [showIntro, setShowIntro] = useState(true);
   const { scrollYProgress } = useScroll();
+  const { providersList } = useStore();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
     damping: 30,
@@ -29,34 +31,25 @@ export default function Home() {
     if (hasSeenIntro) {
       setShowIntro(false);
     }
-
-    // Safety fallback
-    const timer = setTimeout(() => {
-      setShowIntro(false);
-    }, 15000);
-
-    return () => clearTimeout(timer);
   }, []);
 
-  const handleIntroComplete = () => {
-    setShowIntro(false);
-    sessionStorage.setItem('gramsetu-intro-seen', 'true');
-  };
-
   return (
-    <div className="relative selection:bg-primary-green selection:text-white bg-beige/10">
+    <>
       <AnimatePresence>
         {showIntro && (
-          <CinematicIntro onComplete={handleIntroComplete} />
+          <CinematicIntro onComplete={() => {
+            sessionStorage.setItem('gramsetu-intro-seen', 'true');
+            setShowIntro(false);
+          }} />
         )}
       </AnimatePresence>
 
-      <motion.div
-        className="fixed top-0 left-0 right-0 h-1 bg-primary-green z-[100] origin-left"
+      <motion.div 
+        className="fixed top-0 left-0 right-0 h-1 bg-[#1FA971] origin-left z-[100]" 
         style={{ scaleX }}
       />
-      
-      <main>
+
+      <div className="relative overflow-hidden bg-beige/30 min-h-screen">
         <div id="home">
           <Hero />
         </div>
@@ -75,9 +68,9 @@ export default function Home() {
         <div className="bg-beige/20 pt-12 pb-24 space-y-12">
           <div className="max-w-7xl mx-auto px-6 mb-12">
              <motion.div 
-               initial={{ opacity: 0, x: -20 }}
-               whileInView={{ opacity: 1, x: 0 }}
-               className="inline-block px-4 py-1.5 bg-dark-green text-white rounded-full text-xs font-bold uppercase tracking-widest mb-4"
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                className="inline-block px-4 py-1.5 bg-dark-green text-white rounded-full text-xs font-bold uppercase tracking-widest mb-4"
              >
                Real-Time Inventory
              </motion.div>
@@ -85,7 +78,7 @@ export default function Home() {
           </div>
 
           {SERVICES.map((service) => {
-            const allProviders = PROVIDERS[service.id as keyof typeof PROVIDERS] || [];
+            const allProviders = providersList[service.id] || [];
             return allProviders.length > 0 && (
               <ServiceListSection 
                 key={service.id}
@@ -194,10 +187,10 @@ export default function Home() {
              </div>
            </div>
         </section>
-      </main>
+      </div>
 
       <Footer />
       <GramMitra />
-    </div>
+    </>
   );
 }

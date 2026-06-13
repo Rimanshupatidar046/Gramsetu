@@ -16,12 +16,15 @@ import {
   ArrowLeft, 
   Navigation, 
   Sparkles,
-  ChevronDown
+  ChevronDown,
+  MessageSquare
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { SERVICES, PROVIDERS } from '../data/mockData';
+import { SERVICES } from '../data/mockData';
+import { useStore } from '../store/useStore';
 import { useLanguage } from '../contexts/LanguageContext';
 import AudioReader from './AudioReader';
+import ReviewsModal from './ReviewsModal';
 
 const categoryIcons: Record<string, any> = {
   tractor: Tractor,
@@ -38,6 +41,8 @@ export default function AllServices() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useLanguage();
+  const { providersList, reviews } = useStore();
+  const [selectedItem, setSelectedItem] = useState<any | null>(null);
 
   // Get pre-selected category from URL query parameters (e.g. ?category=tanker)
   const initialCategory = searchParams.get('category') || 'tractor';
@@ -68,7 +73,7 @@ export default function AllServices() {
   };
 
   // Extract all unique villages for filter dropdown
-  const currentCategoryProviders = PROVIDERS[selectedCategory as keyof typeof PROVIDERS] || [];
+  const currentCategoryProviders = providersList[selectedCategory] || [];
   const villages = ['all', ...Array.from(new Set(currentCategoryProviders.map(p => p.village)))];
 
   // Helper function to extract numeric pricing (e.g., "₹800/hr" -> 800)
@@ -161,7 +166,7 @@ export default function AllServices() {
             {SERVICES.map((service) => {
               const IconComponent = categoryIcons[service.id] || Tractor;
               const isSelected = selectedCategory === service.id;
-              const count = PROVIDERS[service.id as keyof typeof PROVIDERS]?.length || 0;
+              const count = providersList[service.id]?.length || 0;
 
               return (
                 <button
@@ -266,94 +271,115 @@ export default function AllServices() {
         {filteredAndSortedProviders.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <AnimatePresence mode="popLayout">
-              {filteredAndSortedProviders.map((item, idx) => (
-                <motion.div
-                  key={item.id}
-                  layoutId={item.id}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.3) }}
-                  whileHover={{ y: -8 }}
-                  className="bento-card bg-white group flex flex-col h-full overflow-hidden"
-                >
-                  <div className="relative aspect-video overflow-hidden">
-                    <img 
-                      src={item.image} 
-                      alt={item.name} 
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1 shadow-lg border border-black/5">
-                      <Star className="text-orange-400 fill-orange-400" size={13} />
-                      <span className="text-xs font-black text-dark-green">{item.rating}</span>
+              {filteredAndSortedProviders.map((item, idx) => {
+                const itemReviews = reviews.filter(r => r.productId === item.id);
+                const reviewsCount = itemReviews.length;
+                
+                return (
+                  <motion.div
+                    key={item.id}
+                    layoutId={item.id}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.3) }}
+                    whileHover={{ y: -8 }}
+                    className="bento-card bg-white group flex flex-col h-full overflow-hidden"
+                  >
+                    <div className="relative aspect-video overflow-hidden">
+                      <img 
+                        src={item.image} 
+                        alt={item.name} 
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
+                        referrerPolicy="no-referrer"
+                      />
+                      <button 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedItem(item);
+                        }}
+                        className="absolute top-4 right-4 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1 shadow-lg border border-black/5 hover:scale-105 active:scale-95 transition-all cursor-pointer z-10"
+                        title="View Reviews"
+                      >
+                        <Star className="text-orange-400 fill-orange-400" size={13} />
+                        <span className="text-xs font-black text-dark-green">{item.rating} ({reviewsCount})</span>
+                      </button>
+                      <div className="absolute bottom-4 left-4 bg-dark-green/90 backdrop-blur-sm text-white px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 border border-white/10">
+                         <MapPin size={12} className="text-primary-green" /> {item.distance}
+                      </div>
                     </div>
-                    <div className="absolute bottom-4 left-4 bg-dark-green/90 backdrop-blur-sm text-white px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 border border-white/10">
-                       <MapPin size={12} className="text-primary-green" /> {item.distance}
-                    </div>
-                  </div>
-
-                    {(() => {
-                      const itemAsAny = item as any;
-                      return (
-                        <div className="p-6 flex-1 flex flex-col">
-                          <div className="mb-4">
-                            <h3 className="text-xl font-extrabold text-dark-green tracking-tight mb-1">
-                              {item.name}
-                            </h3>
-                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">
-                              Provided by <span className="text-primary-green font-black">{item.provider}</span>
-                            </p>
-                            
-                            {selectedCategory === "tractor" && (itemAsAny.hp || itemAsAny.efficiency) && (
-                              <div className="flex flex-wrap gap-2 mb-4">
-                                {itemAsAny.hp && (
-                                  <div className="px-3 py-1.5 bg-[#F2F1EC]/70 rounded-xl flex flex-col border border-[#1B3B21]/5">
-                                    <span className="text-[8px] font-black text-gray-400 uppercase tracking-tighter">Power</span>
-                                    <span className="text-xs font-extrabold text-[#1B3B21]">{itemAsAny.hp}</span>
-                                  </div>
-                                )}
-                                {itemAsAny.efficiency && (
-                                  <div className="px-3 py-1.5 bg-[#F2F1EC]/70 rounded-xl flex flex-col border border-[#1B3B21]/5">
-                                    <span className="text-[8px] font-black text-gray-400 uppercase tracking-tighter">Fuel efficiency</span>
-                                    <span className="text-xs font-extrabold text-[#1B3B21]">{itemAsAny.efficiency}</span>
-                                  </div>
-                                )}
+  
+                      {(() => {
+                        const itemAsAny = item as any;
+                        return (
+                          <div className="p-6 flex-1 flex flex-col">
+                            <div className="mb-4">
+                              <h3 className="text-xl font-extrabold text-dark-green tracking-tight mb-1">
+                                {item.name}
+                              </h3>
+                              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">
+                                Provided by <span className="text-primary-green font-black">{item.provider}</span>
+                              </p>
+                              
+                              {selectedCategory === "tractor" && (itemAsAny.hp || itemAsAny.efficiency) && (
+                                <div className="flex flex-wrap gap-2 mb-4">
+                                  {itemAsAny.hp && (
+                                    <div className="px-3 py-1.5 bg-[#F2F1EC]/70 rounded-xl flex flex-col border border-[#1B3B21]/5">
+                                      <span className="text-[8px] font-black text-gray-400 uppercase tracking-tighter">Power</span>
+                                      <span className="text-xs font-extrabold text-[#1B3B21]">{itemAsAny.hp}</span>
+                                    </div>
+                                  )}
+                                  {itemAsAny.efficiency && (
+                                    <div className="px-3 py-1.5 bg-[#F2F1EC]/70 rounded-xl flex flex-col border border-[#1B3B21]/5">
+                                      <span className="text-[8px] font-black text-gray-400 uppercase tracking-tighter">Fuel efficiency</span>
+                                      <span className="text-xs font-extrabold text-[#1B3B21]">{itemAsAny.efficiency}</span>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+  
+                            <div className="mt-auto space-y-4 pt-4 border-t border-black/5">
+                              <div className="flex items-center justify-between p-4 bg-[#F2F1EC]/50 rounded-2xl border border-black/5">
+                                <div>
+                                  <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Rate</p>
+                                  <p className="text-base font-black text-dark-green">{item.price}</p>
+                                </div>
+                                <div className="text-right">
+                                  <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Status</p>
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-primary-green tracking-wider">
+                                    <span className="w-1.5 h-1.5 bg-primary-green rounded-full animate-ping" />
+                                    Immediate
+                                  </span>
+                                </div>
                               </div>
-                            )}
-                          </div>
-
-                          <div className="mt-auto space-y-4 pt-4 border-t border-black/5">
-                            <div className="flex items-center justify-between p-4 bg-[#F2F1EC]/50 rounded-2xl border border-black/5">
-                              <div>
-                                <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Rate</p>
-                                <p className="text-base font-black text-dark-green">{item.price}</p>
+  
+                              <div className="flex gap-2">
+                                <button 
+                                  onClick={() => handleBookNow(selectedCategory)}
+                                  className="flex-1 py-4.5 bg-dark-green hover:bg-[#2F7D32] text-white rounded-[1.25rem] font-black uppercase tracking-widest text-xs transition-all shadow-xl shadow-dark-green/10 active:scale-[0.98] cursor-pointer"
+                                >
+                                  Book Now
+                                </button>
+                                <button 
+                                  onClick={() => setSelectedItem(item)}
+                                  className="px-4 bg-beige text-dark-green rounded-[1.25rem] hover:bg-dark-green hover:text-white transition-all border border-black/5 flex items-center justify-center cursor-pointer"
+                                  title="View Reviews & Feedback"
+                                >
+                                  <MessageSquare size={16} />
+                                </button>
                               </div>
-                              <div className="text-right">
-                                <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Status</p>
-                                <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-primary-green tracking-wider">
-                                  <span className="w-1.5 h-1.5 bg-primary-green rounded-full animate-ping" />
-                                  Immediate
-                                </span>
+                              
+                              <div className="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase tracking-tight">
+                                 <Navigation size={12} className="text-primary-green" /> Hub Service Zone: {item.village}
                               </div>
                             </div>
-
-                            <button 
-                              onClick={() => handleBookNow(selectedCategory)}
-                              className="w-full py-4.5 bg-dark-green hover:bg-[#2F7D32] text-white rounded-[1.25rem] font-black uppercase tracking-widest text-xs transition-all shadow-xl shadow-dark-green/10 active:scale-[0.98] cursor-pointer"
-                            >
-                              Book Now
-                            </button>
-                            
-                            <div className="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase tracking-tight">
-                               <Navigation size={12} className="text-primary-green" /> Hub Service Zone: {item.village}
-                            </div>
                           </div>
-                        </div>
-                      );
-                    })()}
-                </motion.div>
-              ))}
+                        );
+                      })()}
+                  </motion.div>
+                );
+              })}
             </AnimatePresence>
           </div>
         ) : (
@@ -399,7 +425,7 @@ export default function AllServices() {
             <div className="lg:col-span-4 lg:text-right">
               <button 
                 onClick={() => navigate('/farmer-dashboard')}
-                className="px-8 py-4.5 bg-primary-green hover:bg-white hover:text-dark-green text-white font-black text-xs uppercase tracking-widest rounded-[1.25rem] transition-colors cursor-pointer shadow-xl shadow-black/10 active:scale-95"
+                className="px-8 py-4.5 bg-primary-green hover:bg-white hover:text-dark-green text-white font-black text-xs uppercase tracking-widest rounded-[1.25rem] transition-colors cursor-pointer shadow-xl shadow-black/10 active:scale-[0.98]"
               >
                 Go to Dashboard
               </button>
@@ -408,6 +434,13 @@ export default function AllServices() {
         </div>
 
       </div>
+
+      <ReviewsModal 
+        isOpen={!!selectedItem} 
+        onClose={() => setSelectedItem(null)} 
+        item={selectedItem} 
+        category={selectedCategory} 
+      />
     </div>
   );
 }
