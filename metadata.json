@@ -1,0 +1,6 @@
+{
+  "name": "GramSetu",
+  "description": "AI-powered rural service sharing platform helping villagers access tractors, tankers, and essential services together to save costs and reduce fuel usage.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

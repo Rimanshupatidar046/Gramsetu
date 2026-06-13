@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", sans-serif;
+  
+  --color-primary-green: #1FA971;
+  --color-dark-green: #0F3D2E;
+  --color-beige: #F5F1E8;
+  --color-orange-accent: #F59E0B;
+}
+
+@layer base {
+  body {
+    @apply bg-beige font-sans text-dark-green antialiased text-[103.5%] md:text-[106.5%] leading-relaxed;
+  }
+}
+
+.glass {
+  @apply bg-white/70 backdrop-blur-md border border-white/50 shadow-xl;
+}
+
+.glass-dark {
+  @apply bg-dark-green/80 backdrop-blur-md border border-white/10 shadow-xl;
+}
+
+.bento-card {
+  @apply bg-white rounded-[2rem] border border-white/50 shadow-xl overflow-hidden transition-all duration-300;
+}
+
+.gradient-text {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary-green to-dark-green;
+}
+
