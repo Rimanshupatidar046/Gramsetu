@@ -15,7 +15,8 @@ import {
   Sparkles,
   Wrench,
   ArrowLeft,
-  Briefcase
+  Briefcase,
+  Mic
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { cn } from '@/src/lib/utils';
@@ -338,8 +339,8 @@ export default function FarmerDashboard({ initialTab = 'farmer' }: { initialTab?
                 >
                   {/* Farmer Tasks Bento Grid */}
                   <div className="mb-12">
-                    <h3 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-4">Dedicated Agronomy, Coop & Job Portals</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <h3 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-4">Dedicated Agronomy, Coop, Job & Voice Portals</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <Link to="/farmer/soil-advisor" className="p-6 bg-beige/30 hover:bg-[#1fa971]/5 border border-dark-green/5 hover:border-[#1fa971] rounded-3xl transition-all group relative overflow-hidden flex flex-col justify-between">
                         <div>
                           <div className="w-10 h-10 bg-[#1fa971]/10 rounded-xl flex items-center justify-center text-[#1fa971] mb-4 group-hover:scale-110 transition-transform">
@@ -371,6 +372,17 @@ export default function FarmerDashboard({ initialTab = 'farmer' }: { initialTab?
                           <p className="text-xs text-gray-400 font-bold mt-1 leading-relaxed">Search for agricultural, driving, mechanical, and farm helper jobs nearby with local verification.</p>
                         </div>
                         <span className="text-[10px] font-black text-primary-green uppercase tracking-widest mt-6">Browse Job Openings</span>
+                      </Link>
+
+                      <Link to="/voice-assistant" className="p-6 bg-beige/30 hover:bg-[#1fa971]/5 border border-dark-green/5 hover:border-[#1fa971] rounded-3xl transition-all group relative overflow-hidden flex flex-col justify-between">
+                        <div>
+                          <div className="w-10 h-10 bg-[#1fa971]/10 rounded-xl flex items-center justify-center text-[#1fa971] mb-4 group-hover:scale-110 transition-transform">
+                            <Mic size={18} />
+                          </div>
+                          <h4 className="text-base font-black text-dark-green group-hover:text-primary-green transition-colors">AI Voice Assistant / आवाज़ सहायक →</h4>
+                          <p className="text-xs text-gray-400 font-bold mt-1 leading-relaxed">Talk to our local AI assistant to find jobs, check government schemes, or get farming help in your language.</p>
+                        </div>
+                        <span className="text-[10px] font-black text-primary-green uppercase tracking-widest mt-6">Open Voice Assistant</span>
                       </Link>
                     </div>
                   </div>

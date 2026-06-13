@@ -29,6 +29,7 @@ export default function Navbar() {
     { name: t('liveMap', 'nav'), href: '/#live-map', isRoute: false },
     { name: t('providers', 'nav'), href: '/#providers', isRoute: false },
     { name: 'Jobs / नौकरियाँ', href: '/find-jobs', isRoute: true },
+    { name: 'Voice Assistant / आवाज सहायक', href: '/voice-assistant', isRoute: true },
   ];
 
   return (

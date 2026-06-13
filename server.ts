@@ -78,6 +78,33 @@ async function startServer() {
     }, 1500);
   });
 
+  // AI Voice Assistant Route
+  app.post("/api/ai/voice-assistant", (req, res) => {
+    const { messages } = req.body;
+    const userMessage = messages?.[messages.length - 1]?.content || "";
+    const query = userMessage.toLowerCase();
+
+    let type = "general";
+    let items: string[] = [];
+    let text = "मैं ग्रामसेतु सहायक हूँ। आप मुझसे नौकरी या सरकारी योजनाओं के बारे में पूछ सकते हैं।";
+
+    // Keyword detection
+    const isJobQuery = /job|work|काम|नौकरी|रोजगार|driver|helper|mechanic|dairy|चालक|सहायक|मैकेनिक|डेयरी/.test(query);
+    const isSchemeQuery = /scheme|योजना|पीएम|किसान|सहायता|बीमा|लोन|क्रेडिट|credit|subsidy|insurance/.test(query);
+
+    if (isJobQuery) {
+      type = "jobs";
+      items = ["job-1", "job-2", "job-5"];
+      text = "मुझे आपके लिए आपके क्षेत्र में कुछ उपयुक्त नौकरियां मिली हैं, जैसे कि ट्रैक्टर चालक (Tractor Driver) और डेयरी सहायक (Dairy Helper)। क्या आप इनके लिए आवेदन करना चाहेंगे?";
+    } else if (isSchemeQuery) {
+      type = "schemes";
+      items = ["scheme_1", "scheme_2", "scheme_3"];
+      text = "मुझे आपके लिए कुछ महत्वपूर्ण सरकारी योजनाएं मिली हैं, जैसे पीएम-किसान योजना और फसल बीमा योजना। आप इनके लाभ और पात्रता यहाँ देख सकते हैं।";
+    }
+
+    res.json({ type, items, text });
+  });
+
   // Real-time events with Socket.io
   io.on("connection", (socket) => {
     console.log("A user connected:", socket.id);

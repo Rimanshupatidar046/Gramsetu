@@ -201,3 +201,43 @@ export const MOCK_JOBS: Job[] = [
   }
 ];
 
+export interface Scheme {
+  id: string;
+  title: string;
+  category: string;
+  benefits: string;
+  description: string;
+}
+
+export const MOCK_SCHEMES: Scheme[] = [
+  {
+    id: 'scheme_1',
+    title: 'PM-KISAN Samman Nidhi (पीएम-किसान सम्मान निधि)',
+    category: 'agricultural_subsidy',
+    benefits: '₹6,000 per year in three equal installments directly into bank accounts.',
+    description: 'A government initiative providing income support to all landholding farmer families across the country to help them purchase agricultural inputs.'
+  },
+  {
+    id: 'scheme_2',
+    title: 'PM Fasal Bima Yojana (प्रधानमंत्री फसल बीमा योजना)',
+    category: 'crop_insurance',
+    benefits: 'Comprehensive insurance cover against crop failure due to natural calamities, pests & diseases.',
+    description: 'Financial support to farmers suffering crop loss/damage arising out of unforeseen events, stabilizing their income and ensuring flow of credit.'
+  },
+  {
+    id: 'scheme_3',
+    title: 'Kisan Credit Card - KCC (किसान क्रेडिट कार्ड)',
+    category: 'financial_credit',
+    benefits: 'Access to short-term crop loans up to ₹3 lakh at low-interest rates starting at 4%.',
+    description: 'Provides farmers with timely and hassle-free access to credit for their cultivation and other needs, including purchase of seeds, fertilizers, and pesticides.'
+  },
+  {
+    id: 'scheme_4',
+    title: 'PM Krishi Sinchayee Yojana (कृषि सिंचाई योजना)',
+    category: 'irrigation_subsidy',
+    benefits: 'Up to 55% subsidy on micro-irrigation systems (drip and sprinkler systems) for small & marginal farmers.',
+    description: 'A national mission to improve on-farm water use efficiency, promote micro-irrigation, and expand cultivable area under assured irrigation.'
+  }
+];
+
+
